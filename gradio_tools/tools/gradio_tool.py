@@ -28,7 +28,7 @@ class GradioTool:
     ) -> None:
         self.name = name
         self.description = description
-        if hf_token and self._is_space(src) and duplicate:
+        if hf_token and duplicate and self._is_space(src):
             self.client = grc.Client.duplicate(from_id=src, hf_token=hf_token)
             self.src = self.client.space_id
         else:
@@ -46,7 +46,10 @@ class GradioTool:
         try:
             huggingface_hub.get_space_runtime(src)
             return True
-        except huggingface_hub.hf_api.RepositoryNotFoundError:
+        except (
+            huggingface_hub.utils.RepositoryNotFoundError,
+            huggingface_hub.utils.HFValidationError,
+        ):
             return False
 
     @abstractmethod
